@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ignis — the home screen your car deserves</title>
+  <link rel="icon" type="image/svg+xml" href="https://ignis.getignis.workers.dev/favicon.svg">
+  <style>
+    :root {
+      --bg: #08080a;
+      --bg-2: #0e0e11;
+      --card: #131317;
+      --ember: #ff6a2b;
+      --ember-soft: rgba(255, 106, 43, 0.14);
+      --text: #f2f2f4;
+      --muted: #9a9aa3;
+      --dim: #66666e;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-2: rgba(255, 255, 255, 0.14);
+      --ok: #3ccf7a;
+      --bad: #ff5d5d;
+      --max: 1180px;
+      --radius: 18px;
+      --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img, video {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 8, 10, 0.72);
+      backdrop-filter: saturate(1.4) blur(14px);
+      -webkit-backdrop-filter: saturate(1.4) blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ember);
+      box-shadow: 0 0 12px rgba(255, 106, 43, 0.85), 0 0 24px rgba(255, 106, 43, 0.4);
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .nav-links a {
+      transition: color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--line-2);
+      background: transparent;
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+      padding: 12px 24px 20px;
+      border-top: 1px solid var(--line);
+      background: rgba(8, 8, 10, 0.96);
+    }
+
+    .mobile-menu.open {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mobile-menu a {
+      color: var(--muted);
+      font-size: 15px;
+      padding: 4px 0;
+    }
+
+    .mobile-menu a:hover {
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 26px;
+      border-radius: 999px;
+      border: 1px solid var(--line-2);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--body);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      background: var(--text);
+      border-color: var(--text);
+      color: #0a0a0c;
+    }
+
+    .btn.primary:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+      opacity: 0.94;
+    }
+
+    .btn.ember {
+      background: var(--ember);
+      border-color: var(--ember);
+      color: #ffffff;
+    }
+
+    .btn.ember:hover {
+      background: #ff7a42;
+      border-color: #ff7a42;
+    }
+
+    .btn.small {
+      height: 36px;
+      padding: 0 18px;
+      font-size: 13.5px;
+    }
+
+    /* Typography helpers */
+    .eyebrow {
+      font-family: var(--display);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ember);
+      margin: 0 0 14px;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--display);
+      margin: 0;
+      letter-spacing: -0.025em;
+      line-height: 1.06;
+      font-weight: 600;
+    }
+
+    h2 {
+      font-size: clamp(32px, 4.4vw, 52px);
+      line-height: 1.08;
+      margin-bottom: 18px;
+    }
+
+    h3 {
+      font-size: 20px;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      font-size: clamp(16px, 1.5vw, 19px);
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0;
+      max-width: 640px;
+    }
+
+    .caption {
+      font-size: 12.5px;
+      color: var(--dim);
+      margin: 14px 0 0;
+      line-height: 1.5;
+    }
+
+    .inline-link {
+      color: var(--ember);
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255, 106, 43, 0.35);
+      transition: border-color 0.16s ease;
+    }
+
+    .inline-link:hover {
+      border-color: var(--ember);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 88px 0 64px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(920px, 120vw);
+      height: 520px;
+      background: radial-gradient(ellipse at center, rgba(255, 106, 43, 0.14) 0%, rgba(255, 106, 43, 0.04) 40%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--ember-soft);
+      border: 1px solid rgba(255, 106, 43, 0.25);
+      color: #ff9d73;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(44px, 7.6vw, 94.72px);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      max-width: 960px;
+      margin: 0 auto 24px;
+    }
+
+    .hero .lead {
+      margin: 0 auto 36px;
+      font-size: clamp(16.5px, 1.8vw, 20px);
+    }
+
+    .hero-ctas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .hero-notes {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 13px;
+      color: var(--dim);
+      margin-bottom: 52px;
+    }
+
+    .hero-notes span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-sep {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--dim);
+      opacity: 0.6;
+    }
+
+    .hero-stage {
+      position: relative;
+      border-radius: 22px;
+      border: 1px solid var(--line-2);
+      background: var(--card);
+      overflow: hidden;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.75);
+    }
+
+    .hero-stage img {
+      width: 100%;
+      height: auto;
+    }
+
+    .hero-ambient {
+      margin: -26px auto 0;
+      max-width: 820px;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    /* Sections */
+    section.block {
+      padding: 96px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    section.block.alt {
+      background: var(--bg-2);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .split.reverse .split-text {
+      order: 2;
+    }
+
+    .split.reverse .split-media {
+      order: 1;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin: 26px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feature-list li {
+      position: relative;
+      padding-left: 22px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .feature-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ember);
+    }
+
+    .feature-list li strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .media-frame {
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid var(--line-2);
+      background: var(--card);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .media-frame img,
+    .media-frame video {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Video Play Overlay */
+    .video-wrap {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .video-play-btn {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 8, 10, 0.3);
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .video-play-btn .circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(242, 242, 244, 0.94);
+      color: #0a0a0c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s ease;
+    }
+
+    .video-wrap:hover .video-play-btn .circle {
+      transform: scale(1.06);
+    }
+
+    .video-play-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Cards Grid */
+    .center-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+
+    .center-head .lead {
+      margin: 0 auto;
+    }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+
+    .card-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--ember-soft);
+      color: var(--ember);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    /* Themes Switcher */
+    .theme-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line-2);
+      background: var(--card);
+      color: var(--muted);
+      font-family: var(--body);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .swatch-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .swatch-btn.active {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .theme-stage {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .theme-stage img {
+      transition: opacity 0.22s ease;
+    }
+
+    /* OBD Tiles */
+    .obd-tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 26px 0 0;
+    }
+
+    .obd-tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .obd-val {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .obd-lbl {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-top: 4px;
+    }
+
+    /* Screens comparison */
+    .screens-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 24px;
+      align-items: end;
+    }
+
+    .screen-label {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 12px;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+
+    /* Free Download Showcase Card */
+    .free-card-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .free-card {
+      background: linear-gradient(180deg, #17171c 0%, #111115 100%);
+      border: 1px solid rgba(255, 106, 43, 0.35);
+      border-radius: 24px;
+      padding: 38px 34px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), 0 0 60px rgba(255, 106, 43, 0.08);
+      text-align: left;
+    }
+
+    .free-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ember);
+      margin-bottom: 12px;
+    }
+
+    .free-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .free-big {
+      font-family: var(--display);
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .free-sub {
+      font-size: 14px;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .free-features {
+      list-style: none;
+      margin: 0 0 30px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+    }
+
+    .free-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .check-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(60, 207, 122, 0.16);
+      color: var(--ok);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .free-card .btn {
+      width: 100%;
+      height: 52px;
+      font-size: 16px;
+    }
+
+    .contact-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .contact-row .btn {
+      height: 44px;
+      font-size: 13.5px;
+      padding: 0 14px;
+      border-radius: 999px;
+    }
+
+    .btn-wa {
+      border-color: rgba(60, 207, 122, 0.35);
+      color: #6ee7a0;
+    }
+
+    .btn-wa:hover {
+      background: rgba(60, 207, 122, 0.12);
+      border-color: rgba(60, 207, 122, 0.6);
+      color: #a7f3c6;
+    }
+
+    .btn-ig {
+      border-color: rgba(255, 106, 43, 0.35);
+      color: #ffad87;
+    }
+
+    .btn-ig:hover {
+      background: rgba(255, 106, 43, 0.12);
+      border-color: rgba(255, 106, 43, 0.6);
+      color: #ffc9b0;
+    }
+
+    .footer-links .social-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .footer-links .social-pill:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 48px 0 60px;
+      background: var(--bg);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .footer-left {
+      max-width: 560px;
+    }
+
+    .footer-note {
+      font-size: 12.5px;
+      color: var(--dim);
+      margin: 14px 0 0;
+      line-height: 1.6;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .nav-links {
+        display: none;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .split {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .split.reverse .split-text,
+      .split.reverse .split-media {
+        order: unset;
+      }
+      .cards-3 {
+        grid-template-columns: 1fr;
+      }
+      .screens-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 56px 0 44px;
+      }
+      section.block {
+        padding: 64px 0;
+      }
+      .obd-tiles {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .free-card {
+        padding: 28px 22px;
+      }
+      .contact-row {
+        grid-template-columns: 1fr;
+      }
+      .nav-actions .btn.small {
+        padding: 0 14px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Ignis home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>IGNIS</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#welcome">The welcome</a>
+        <a href="#yours">Make it yours</a>
+        <a href="#engine">Live data</a>
+        <a href="#sport">Sport</a>
+        <a href="#screens">Screens</a>
+        <a href="#download">Free Download</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn small primary" href="https://github.com/temp87077/Ignis/releases/download/v1.9.5/Ignis_1.9.5.apk" download="Ignis_1.9.5.apk">Free Download</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#welcome">The welcome</a>
+      <a href="#yours">Make it yours</a>
+      <a href="#engine">Live data</a>
+      <a href="#sport">Sport</a>
+      <a href="#screens">Screens</a>
+      <a href="#download">Free Download</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-badge">For Android head units · 100% Free</div>
+        <h1>Every start, a welcome.</h1>
+        <p class="lead">
+          Ignis replaces your head unit's home screen with your own car, your name, a live map and real numbers from the engine. Turn the key and it greets you, with your own sound if you like.
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn primary" href="https://github.com/temp87077/Ignis/releases/download/v1.9.5/Ignis_1.9.5.apk" download="Ignis_1.9.5.apk">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Free Download
+          </a>
+          <a class="btn" href="#welcome">See how it works</a>
+        </div>
+
+        <div class="hero-notes">
+          <span>Totally free. No fees, no ads.</span>
+          <span class="dot-sep" aria-hidden="true"></span>
+          <span>For Android head units, Android 6 and newer.</span>
+        </div>
+
+        <div class="hero-stage">
+          <img src="https://ignis.getignis.workers.dev/img/home_1920.webp" alt="Ignis home screen on a 1920 x 720 Android head unit" width="1920" height="720">
+        </div>
+        <p class="caption">The actual app, not a mock-up, at 1920 × 720. Engine numbers from a test OBD adapter.</p>
+
+        <div class="hero-ambient">
+          <img src="https://ignis.getignis.workers.dev/img/civic.webp" alt="Studio-lit Honda Civic on dark background" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. The Welcome -->
+    <section class="block alt" id="welcome">
+      <div class="wrap split">
+        <div class="split-text">
+          <p class="eyebrow">The moment you turn the key</p>
+          <h2>Your car glows in. It says your name.</h2>
+          <p class="lead">
+            Your car's badge or your initial glows in, turns into a line of light, then your car rises out of the dark, while a welcome sound plays. It happens every time you start, or only after the car has been off for a while.
+          </p>
+          <ul class="feature-list">
+            <li><strong>Your badge.</strong> Honda, Toyota, Suzuki, Hyundai, Kia and more, or your own initial in chrome.</li>
+            <li><strong>Your sound.</strong> A spoken welcome with your name, an airline-style greeting, a soft chime, or your own audio.</li>
+            <li><strong>Plays over your music.</strong> It doesn't pause what's playing.</li>
+          </ul>
+        </div>
+
+        <div class="split-media">
+          <div class="media-frame video-wrap" id="welcomeVideoWrap">
+            <video id="welcomeVideo" playsinline controls poster="https://ignis.getignis.workers.dev/img/honda_airlines_poster.webp" preload="metadata">
+              <source src="https://ignis.getignis.workers.dev/img/honda_airlines.mp4" type="video/mp4">
+            </video>
+            <div class="video-play-btn" id="videoPlayOverlay" aria-hidden="true">
+              <span class="circle">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+              </span>
+            </div>
+          </div>
+          <p class="caption">Tap to play, with sound. A screen recording of the maker’s own Honda Civic, with its own picture and its own audio, on the personal version Ignis grew from.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Goodbye -->
+    <section class="block" id="goodbye">
+      <div class="wrap split reverse">
+        <div class="split-text">
+          <p class="eyebrow">The moment you switch off</p>
+          <h2>And a goodbye when you park.</h2>
+          <p class="lead">
+            Your car comes up one last time with its headlights on. They blink, like locking the doors, then everything fades to black.
+          </p>
+          <ul class="feature-list">
+            <li><strong>Today's drive.</strong> How long you drove and how far.</li>
+            <li>Your name, and a soft chime.</li>
+            <li>Needs a unit that stays on for a few seconds after the key. Some switch off at once. You can turn it off in Settings.</li>
+          </ul>
+        </div>
+
+        <div class="split-media">
+          <div class="media-frame">
+            <img src="https://ignis.getignis.workers.dev/img/goodbye.webp?v=2" alt="Ignis goodbye screen showing headlights on after a drive" loading="lazy">
+          </div>
+          <p class="caption">The actual app, after a simulated drive.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Car Library -->
+    <section class="block alt" id="car">
+      <div class="wrap split">
+        <div class="split-text">
+          <p class="eyebrow">Your car, not a stock photo</p>
+          <h2>Pick your exact car. Then make it yours.</h2>
+          <p class="lead">
+            Thirty-one cars from Pakistani roads, studio-lit, from the '92 Civic and the old Cultus to the Land Cruiser 300. Choose the colour, put on aftermarket rims, add your own number plate. Not in the list, or modified? <a class="inline-link" href="#yours">Use your own car</a>.
+          </p>
+          <ul class="feature-list">
+            <li>Colours repainted properly, with the reflections kept.</li>
+            <li>Rims in any finish, fitted to the real wheels.</li>
+            <li>Your plate: Punjab, Islamabad or Sindh style.</li>
+          </ul>
+        </div>
+
+        <div class="split-media">
+          <div class="media-frame">
+            <img src="https://ignis.getignis.workers.dev/img/library.webp" alt="Ignis car library with 31 Pakistani cars" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Make It Yours -->
+    <section class="block" id="yours">
+      <div class="wrap">
+        <div class="center-head">
+          <p class="eyebrow">Make it yours</p>
+          <h2>Your own customised car. Your own audio.</h2>
+          <p class="lead">
+            Body kit, wrap, big rims, lowered? Put your actual car on the screen, just as you built it, and choose exactly what it plays when you start it.
+          </p>
+        </div>
+
+        <div class="cards-3">
+          <article class="card">
+            <div class="card-num">01</div>
+            <h3>Your customised car</h3>
+            <p>Take a photo of your car. Ignis shows you how to turn it into a dark studio picture with Google Gemini, free, in about two minutes. Tap the headlights and they light up at every start.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-num">02</div>
+            <h3>Your own audio</h3>
+            <p>Use any audio file as the welcome sound: a voice note from your family, your own recording, a sound you made. Up to 20 seconds, and loud or quiet files are evened out.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-num">03</div>
+            <h3>Sent from your phone</h3>
+            <p>Scan the code on the car screen, pick the picture or sound, and tap “Send to car”. No cable needed. A USB stick works too.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Colour Themes -->
+    <section class="block alt" id="themes">
+      <div class="wrap">
+        <div class="center-head">
+          <p class="eyebrow">Colour themes</p>
+          <h2>Match your paint, or your dashboard lights.</h2>
+          <p class="lead">
+            Seven themes change the colour of the icons, sliders, map and Sport dials. Tap a colour to see it.
+          </p>
+        </div>
+
+        <div class="theme-swatches" role="tablist" aria-label="Theme colour selector">
+          <button type="button" class="swatch-btn active" role="tab" aria-selected="true"
+            data-src="https://ignis.getignis.workers.dev/img/theme_red.webp?v=2"
+            data-alt="Ignis Racing red colour theme">
+            <span class="swatch-dot" style="background:#ef4444;"></span>
+            Racing red
+          </button>
+          <button type="button" class="swatch-btn" role="tab" aria-selected="false"
+            data-src="https://ignis.getignis.workers.dev/img/theme_ice.webp?v=2"
+            data-alt="Ignis Ice blue colour theme">
+            <span class="swatch-dot" style="background:#38bdf8;"></span>
+            Ice blue
+          </button>
+          <button type="button" class="swatch-btn" role="tab" aria-selected="false"
+            data-src="https://ignis.getignis.workers.dev/img/theme_amber.webp?v=2"
+            data-alt="Ignis Amber colour theme">
+            <span class="swatch-dot" style="background:#f59e0b;"></span>
+            Amber
+          </button>
+          <button type="button" class="swatch-btn" role="tab" aria-selected="false"
+            data-src="https://ignis.getignis.workers.dev/img/theme_violet.webp?v=2"
+            data-alt="Ignis Violet colour theme">
+            <span class="swatch-dot" style="background:#a78bfa;"></span>
+            Violet
+          </button>
+        </div>
+
+        <div class="theme-stage">
+          <div class="media-frame">
+            <img id="themePreviewImg" src="https://ignis.getignis.workers.dev/img/theme_red.webp?v=2" alt="Ignis Racing red colour theme" loading="lazy">
+          </div>
+          <p class="caption" style="text-align:center;">Also Ember, Green and Classic, the original look.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Live OBD Data -->
+    <section class="block" id="engine">
+      <div class="wrap split">
+        <div class="split-text">
+          <p class="eyebrow">Live from the engine</p>
+          <h2>Real numbers from your car's OBD port.</h2>
+          <p class="lead">
+            Plug in a common ELM327 adapter, Bluetooth or Wi-Fi, and choose what the tiles under your car show. Hold any tile to change it.
+          </p>
+
+          <div class="obd-tiles" aria-label="Sample OBD readings">
+            <div class="obd-tile">
+              <div class="obd-val">2400</div>
+              <div class="obd-lbl">RPM</div>
+            </div>
+            <div class="obd-tile">
+              <div class="obd-val">84°C</div>
+              <div class="obd-lbl">Coolant</div>
+            </div>
+            <div class="obd-tile">
+              <div class="obd-val">12.6 V</div>
+              <div class="obd-lbl">Battery</div>
+            </div>
+            <div class="obd-tile">
+              <div class="obd-val">62%</div>
+              <div class="obd-lbl">Fuel</div>
+            </div>
+            <div class="obd-tile">
+              <div class="obd-val">59 KM/H</div>
+              <div class="obd-lbl">Speed</div>
+            </div>
+            <div class="obd-tile">
+              <div class="obd-val">31%</div>
+              <div class="obd-lbl">Load</div>
+            </div>
+          </div>
+
+          <p class="caption">If your car doesn't report a value, Ignis says so and leaves it blank. It never shows a number it didn't read. No adapter? The tiles show drive time, date, outside temperature and GPS speed.</p>
+        </div>
+
+        <div class="split-media">
+          <div class="media-frame">
+            <img src="https://ignis.getignis.workers.dev/img/widgets.webp" alt="Ignis live OBD widget tiles under the car" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Music Screen -->
+    <section class="block alt" id="music">
+      <div class="wrap split reverse">
+        <div class="split-text">
+          <p class="eyebrow">New: Music screen</p>
+          <h2>See your music.</h2>
+          <p class="lead">
+            Tap the music card and your song fills the screen, floating over glowing 3D waves that rise and change colour with the beat.
+          </p>
+          <ul class="feature-list">
+            <li>No OBD adapter needed. It follows the sound your unit is playing.</li>
+            <li>If your unit won’t share its sound, Ignis can listen with the microphone instead, only if you say yes and only on this screen.</li>
+            <li>Nothing is recorded or sent.</li>
+          </ul>
+        </div>
+
+        <div class="split-media">
+          <div class="media-frame">
+            <img src="https://ignis.getignis.workers.dev/img/music.webp" alt="Ignis music screen with 3D glowing waves" loading="lazy">
+          </div>
+          <p class="caption">The actual app, playing a test track.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Sport -->
+    <section class="block" id="sport">
+      <div class="wrap split">
+        <div class="split-text">
+          <p class="eyebrow">Sport</p>
+          <h2>Just your speed. Or a timed run.</h2>
+          <p class="lead">
+            Sport opens on your speed, big and clear, and nothing is timed. When you want a time, switch to the timer: it starts as you move off, stops at the speed you picked, and gives you a result card to photograph and share.
+          </p>
+          <ul class="feature-list">
+            <li>Works with GPS. Add an OBD adapter for speed from the car and an RPM dial.</li>
+            <li>Choose 0–60, 0–80 or 0–100. It remembers your best time for each.</li>
+            <li>For a track or a closed road only. Let a passenger watch the screen.</li>
+          </ul>
+        </div>
+
+        <div class="split-media">
+          <div class="media-frame">
+            <img src="https://ignis.getignis.workers.dev/img/sport.webp?v=3" alt="Ignis Sport mode speed and timer screen" loading="lazy">
+          </div>
+          <p class="caption">The actual app, on a simulated run.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Engine Screen -->
+    <section class="block alt" id="check">
+      <div class="wrap split reverse">
+        <div class="split-text">
+          <p class="eyebrow">Engine screen</p>
+          <h2>Know what the check engine light means.</h2>
+          <p class="lead">
+            With an OBD adapter plugged in, Ignis reads the fault codes, explains the common ones in plain words, and shows live readings on one screen.
+          </p>
+          <ul class="feature-list">
+            <li><strong>Live gauges.</strong> RPM, coolant, battery, fuel trims, timing and more: whatever your car reports.</li>
+            <li>Warnings over CarPlay if the engine gets too hot or the battery isn’t charging.</li>
+            <li>It reads, it doesn’t tune. You can clear codes while parked. Always trust the car’s own warning lights first.</li>
+          </ul>
+        </div>
+
+        <div class="split-media">
+          <div class="media-frame">
+            <img src="https://ignis.getignis.workers.dev/img/engine.webp" alt="Ignis Engine screen showing OBD fault codes and live gauges" loading="lazy">
+          </div>
+          <p class="caption">The actual app, with values from a test OBD adapter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Any Screen -->
+    <section class="block" id="screens">
+      <div class="wrap">
+        <div class="center-head">
+          <p class="eyebrow">Any screen</p>
+          <h2>Laid out for your screen, not stretched onto it.</h2>
+          <p class="lead">
+            7-inch, 9-inch, 10-inch or a wide 12.3-inch: Ignis measures the screen and arranges itself at full sharpness. Wide screens get a fourth tile and a bigger map. Portrait screens stack everything neatly.
+          </p>
+        </div>
+
+        <div class="screens-grid">
+          <div>
+            <div class="media-frame">
+              <img src="https://ignis.getignis.workers.dev/img/home_1024.webp" alt="Ignis layout on 1024 x 600 screen" loading="lazy">
+            </div>
+            <div class="screen-label">1024 × 600</div>
+          </div>
+
+          <div>
+            <div class="media-frame">
+              <img src="https://ignis.getignis.workers.dev/img/home_1920.webp" alt="Ignis layout on 1920 x 720 widescreen" loading="lazy">
+            </div>
+            <div class="screen-label">1920 × 720</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Setup -->
+    <section class="block alt" id="setup">
+      <div class="wrap split">
+        <div class="split-text">
+          <p class="eyebrow">Two minutes to set up</p>
+          <h2>It walks you through everything.</h2>
+          <p class="lead">
+            The first time it opens, Ignis asks your name, your car, the picture, the sound and the tiles, and sets the permissions it needs, step by step. Change anything later in Settings.
+          </p>
+          <ul class="feature-list">
+            <li>CarPlay on the map card through DiPlay, a free app by another developer. Ignis helps you install it and opens it with one tap.</li>
+            <li>Headlights on screen follow your real light switch, on units that report it.</li>
+            <li>Nothing in your car changes. Radio, Bluetooth and reverse camera stay as they are.</li>
+          </ul>
+        </div>
+
+        <div class="split-media">
+          <div class="media-frame">
+            <img src="https://ignis.getignis.workers.dev/img/guide.webp" alt="Ignis step-by-step setup guide" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. How to Install (Free) -->
+    <section class="block" id="how">
+      <div class="wrap">
+        <div class="center-head">
+          <p class="eyebrow">Simple install</p>
+          <h2>Download once. Ready in minutes.</h2>
+          <p class="lead">
+            Get Ignis directly on your Android head unit with no sign-up and no fees.
+          </p>
+        </div>
+
+        <div class="cards-3">
+          <article class="card">
+            <div class="card-num">01</div>
+            <h3>Free Download</h3>
+            <p>Open the download link on your head unit's browser, or download it on your phone and copy the app using a USB stick.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-num">02</div>
+            <h3>Install the app</h3>
+            <p>Tap the file to install Ignis on your Android head unit. Works on Android 6 and newer, from 7-inch to 12.3-inch screens.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-num">03</div>
+            <h3>Pick your car &amp; enjoy</h3>
+            <p>Follow the quick setup guide to enter your name, pick your car, add your welcome audio and start driving. Completely free.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Free Download Section -->
+    <section class="block alt" id="download">
+      <div class="wrap">
+        <div class="center-head">
+          <p class="eyebrow">Free download</p>
+          <h2>100% Free. Every feature included.</h2>
+          <p class="lead">
+            Download Ignis completely free for your Android head unit. All features, custom car pictures, welcome audio and future updates are free.
+          </p>
+        </div>
+
+        <div class="free-card-wrap">
+          <div class="free-card">
+            <div class="free-label">Ignis · Android Head Units</div>
+            <div class="free-price-row">
+              <div class="free-big">Free</div>
+              <div class="free-sub">Totally free · Forever</div>
+            </div>
+
+            <ul class="free-features">
+              <li><span class="check-icon" aria-hidden="true">✓</span> Every feature included at no cost</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span> All 31 Pakistani cars + custom car upload</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span> Custom welcome audio &amp; goodbye screen</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span> Live OBD data, Sport timer &amp; 3D music screen</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span> Seven colour themes &amp; adaptive screen layouts</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span> Free future updates</li>
+            </ul>
+
+            <a class="btn primary" href="https://github.com/temp87077/Ignis/releases/download/v1.9.5/Ignis_1.9.5.apk" download="Ignis_1.9.5.apk">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Free Download
+            </a>
+
+            <div class="contact-row">
+              <a class="btn btn-ig" href="https://www.instagram.com/alihussain.o/" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                @alihussain.o
+              </a>
+              <a class="btn btn-wa" href="https://wa.me/923193567160?text=Hi%2C%20about%20Ignis%3A" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+                WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="footer-left">
+        <a class="brand" href="#top">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>IGNIS</span>
+        </a>
+        <p class="footer-note">
+          Map data © OpenStreetMap contributors. Weather by Open-Meteo.com. CarPlay is a trademark of Apple Inc. Car makers' names and badges belong to their owners and are used only so you can pick your own car.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/temp87077/Ignis/releases/download/v1.9.5/Ignis_1.9.5.apk" download="Ignis_1.9.5.apk">Free Download</a>
+        <a href="https://ignis.getignis.workers.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+        <a class="social-pill" href="https://www.instagram.com/alihussain.o/" target="_blank" rel="noopener noreferrer">
+          Instagram · @alihussain.o
+        </a>
+        <a class="social-pill" href="https://wa.me/923193567160?text=Hi%2C%20about%20Ignis%3A" target="_blank" rel="noopener noreferrer">
+          WhatsApp · +923193567160
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (menuToggle && mobileMenu) {
+      menuToggle.addEventListener('click', () => {
+        const isOpen = mobileMenu.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+      mobileMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // Welcome video play overlay
+    const welcomeVideo = document.getElementById('welcomeVideo');
+    const videoPlayOverlay = document.getElementById('videoPlayOverlay');
+    if (welcomeVideo && videoPlayOverlay) {
+      videoPlayOverlay.addEventListener('click', () => {
+        welcomeVideo.play().catch(() => {});
+      });
+      welcomeVideo.addEventListener('play', () => {
+        videoPlayOverlay.classList.add('hidden');
+      });
+      welcomeVideo.addEventListener('pause', () => {
+        if (welcomeVideo.currentTime === 0 || welcomeVideo.ended) {
+          videoPlayOverlay.classList.remove('hidden');
+        }
+      });
+      welcomeVideo.addEventListener('ended', () => {
+        videoPlayOverlay.classList.remove('hidden');
+      });
+    }
+
+    // Interactive colour theme switcher
+    const swatchBtns = document.querySelectorAll('.swatch-btn');
+    const themePreviewImg = document.getElementById('themePreviewImg');
+    if (swatchBtns.length && themePreviewImg) {
+      swatchBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextSrc = btn.getAttribute('data-src');
+          const nextAlt = btn.getAttribute('data-alt');
+          if (!nextSrc || themePreviewImg.getAttribute('src') === nextSrc) return;
+
+          swatchBtns.forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+
+          themePreviewImg.style.opacity = '0.35';
+          const preloader = new Image();
+          preloader.onload = () => {
+            themePreviewImg.src = nextSrc;
+            if (nextAlt) themePreviewImg.alt = nextAlt;
+            themePreviewImg.style.opacity = '1';
+          };
+          preloader.onerror = () => {
+            themePreviewImg.src = nextSrc;
+            if (nextAlt) themePreviewImg.alt = nextAlt;
+            themePreviewImg.style.opacity = '1';
+          };
+          preloader.src = nextSrc;
+        });
+      });
+    }
+  </script>
+</body>
+</html>
