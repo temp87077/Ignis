@@ -1,0 +1,10 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/download",
+      "destination": "https://github.com/temp87077/Ignis/releases/download/v1.9.5/Ignis_1.9.5.apk",
+      "permanent": false
+    }
+  ]
+}
